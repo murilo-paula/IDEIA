@@ -1,0 +1,10 @@
+{
+  "name": "ideia",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Monorepo do mural digital colaborativo IDEIA",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

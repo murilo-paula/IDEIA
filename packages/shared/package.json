@@ -1,0 +1,6 @@
+{
+  "name": "@ideia/shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Workspace reservado para contratos realmente compartilhados entre as aplicações"
+}
