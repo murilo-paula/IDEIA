@@ -1,6 +1,6 @@
 # ADR 0005: OpenAPI com Swagger UI
 
-- **Status:** Aceita
+- **Status:** Substituída pela ADR 0012
 - **Data:** 2026-12-16
 
 ## Contexto

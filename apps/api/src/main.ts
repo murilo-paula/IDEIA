@@ -2,7 +2,6 @@ import cookieParser from "cookie-parser";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
-import { cleanupOpenApiDoc } from "nestjs-zod";
 import { AppModule } from "./app.module";
 
 async function bootstrap(): Promise<void> {
@@ -15,13 +14,10 @@ async function bootstrap(): Promise<void> {
     .setDescription("API do mural digital colaborativo IDEIA")
     .setVersion("0.1.0")
     .build();
-  const openApiDocument = SwaggerModule.createDocument(app, swaggerConfig);
+  const documentFactory = () =>
+    SwaggerModule.createDocument(app, swaggerConfig);
 
-  SwaggerModule.setup(
-    "api/docs",
-    app,
-    cleanupOpenApiDoc(openApiDocument),
-  );
+  SwaggerModule.setup("api/docs", app, documentFactory);
 
   const configService = app.get(ConfigService);
   const port = configService.getOrThrow<number>("PORT");

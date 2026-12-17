@@ -1,6 +1,6 @@
 # ADR 0002: Node.js, TypeScript e NestJS 11
 
-- **Status:** Aceita
+- **Status:** Substituída pela ADR 0012
 - **Data:** 2026-12-16
 
 ## Contexto

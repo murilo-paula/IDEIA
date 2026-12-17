@@ -1,17 +1,18 @@
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
-  ApiBody,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
-  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
-import { CreateIdeaDto } from "./dto/create-idea.dto";
-import { ListIdeasQueryDto } from "./dto/list-ideas-query.dto";
+import { CreateIdeaSchema, type CreateIdeaDto } from "./dto/create-idea.dto";
+import {
+  ListIdeasQuerySchema,
+  type ListIdeasQueryDto,
+} from "./dto/list-ideas-query.dto";
 import { IdeaDocument } from "./idea.schema";
 import { IdeasService } from "./ideas.service";
 
@@ -22,21 +23,20 @@ export class IdeasController {
 
   @Post()
   @ApiOperation({ summary: "Publica uma ideia" })
-  @ApiBody({ type: CreateIdeaDto })
   @ApiCreatedResponse({ description: "A ideia foi criada" })
-  async create(@Body() createIdeaDto: CreateIdeaDto): Promise<IdeaDocument> {
+  async create(
+    @Body({ schema: CreateIdeaSchema }) createIdeaDto: CreateIdeaDto,
+  ): Promise<IdeaDocument> {
     return this.ideasService.create(createIdeaDto);
   }
 
   @Get()
   @ApiOperation({ summary: "Lista ideias e permite filtrar por uma tag" })
-  @ApiQuery({ name: "tag", required: false, description: "Tag exata, sem diferenciar maiúsculas e minúsculas" })
-  @ApiQuery({ name: "sort", required: false, enum: ["newest", "oldest"], description: "Ordem cronológica (padrão: newest)" })
-  @ApiQuery({ name: "limit", required: false, description: "Itens por página (padrão 20, máximo 50)" })
-  @ApiQuery({ name: "offset", required: false, description: "Quantidade de itens a ignorar (padrão 0)" })
   @ApiOkResponse({ description: "Página de ideias" })
   @ApiBadRequestResponse({ description: "Parâmetros de consulta inválidos" })
-  async findAll(@Query() query: ListIdeasQueryDto) {
+  async findAll(
+    @Query({ schema: ListIdeasQuerySchema }) query: ListIdeasQueryDto,
+  ) {
     return this.ideasService.findAll(query);
   }
 

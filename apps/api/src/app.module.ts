@@ -2,18 +2,20 @@ import { resolve } from "node:path";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { APP_PIPE } from "@nestjs/core";
 import { MongooseModule } from "@nestjs/mongoose";
-import { Module } from "@nestjs/common";
-import { ZodValidationPipe } from "nestjs-zod";
+import {
+  Module,
+  StandardSchemaValidationPipe,
+} from "@nestjs/common";
 import { CommentsModule } from "./comments/comments.module";
 import { IdeasModule } from "./ideas/ideas.module";
-import { validateEnvironment } from "./config/env.schema";
+import { environmentSchema } from "./config/env.schema";
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: resolve(__dirname, "../../../.env"),
-      validate: validateEnvironment,
+      validationSchema: environmentSchema,
     }),
     MongooseModule.forRootAsync({
       inject: [ConfigService],
@@ -27,7 +29,7 @@ import { validateEnvironment } from "./config/env.schema";
   providers: [
     {
       provide: APP_PIPE,
-      useClass: ZodValidationPipe,
+      useClass: StandardSchemaValidationPipe,
     },
   ],
 })

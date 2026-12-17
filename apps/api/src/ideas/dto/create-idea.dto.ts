@@ -1,4 +1,3 @@
-import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
 const normalizedTagSchema = z
@@ -27,22 +26,26 @@ export const CreateIdeaSchema = z.object({
     .string()
     .trim()
     .min(1, "O título é obrigatório")
-    .max(120, "O título deve ter no máximo 120 caracteres"),
+    .max(120, "O título deve ter no máximo 120 caracteres")
+    .describe("Título da ideia"),
   description: z
     .string()
     .trim()
     .min(1, "A descrição é obrigatória")
-    .max(3000, "A descrição deve ter no máximo 3000 caracteres"),
+    .max(3000, "A descrição deve ter no máximo 3000 caracteres")
+    .describe("Descrição detalhada da ideia"),
   author: z
     .string()
     .trim()
     .min(1, "O nome do autor é obrigatório")
-    .max(80, "O nome do autor deve ter no máximo 80 caracteres"),
+    .max(80, "O nome do autor deve ter no máximo 80 caracteres")
+    .describe("Nome informado pelo autor; não representa identidade verificada"),
   tags: z
     .array(normalizedTagSchema)
     .max(5, "Uma ideia pode ter no máximo 5 tags")
     .default([])
-    .transform(normalizeTags),
+    .transform(normalizeTags)
+    .describe("Tags normalizadas para classificar a ideia"),
 });
 
-export class CreateIdeaDto extends createZodDto(CreateIdeaSchema) {}
+export type CreateIdeaDto = z.infer<typeof CreateIdeaSchema>;
