@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -12,7 +13,7 @@ import {
 } from "@nestjs/swagger";
 import { CreateIdeaDto } from "./dto/create-idea.dto";
 import { ListIdeasQueryDto } from "./dto/list-ideas-query.dto";
-import { IdeaDocument } from "./idea.schema";
+import { IdeaResponse } from "./idea.schema";
 import { IdeasService } from "./ideas.service";
 
 @ApiTags("Ideas")
@@ -21,10 +22,11 @@ export class IdeasController {
   constructor(private readonly ideasService: IdeasService) {}
 
   @Post()
+  @Throttle({ default: { limit: 5, ttl: 600_000 } })
   @ApiOperation({ summary: "Publica uma ideia" })
   @ApiBody({ type: CreateIdeaDto })
   @ApiCreatedResponse({ description: "A ideia foi criada" })
-  async create(@Body() createIdeaDto: CreateIdeaDto): Promise<IdeaDocument> {
+  async create(@Body() createIdeaDto: CreateIdeaDto): Promise<IdeaResponse> {
     return this.ideasService.create(createIdeaDto);
   }
 
@@ -46,7 +48,7 @@ export class IdeasController {
   @ApiOkResponse({ description: "A ideia foi encontrada" })
   @ApiBadRequestResponse({ description: "O identificador é inválido" })
   @ApiNotFoundResponse({ description: "A ideia não existe" })
-  async findById(@Param("id") id: string): Promise<IdeaDocument> {
+  async findById(@Param("id") id: string): Promise<IdeaResponse> {
     return this.ideasService.findById(id);
   }
 }

@@ -2,11 +2,29 @@ import {
   BadRequestException,
   NotFoundException,
 } from "@nestjs/common";
-import { Model } from "mongoose";
+import { Model, Types } from "mongoose";
 import { CreateIdeaSchema } from "./dto/create-idea.dto";
 import { ListIdeasQuerySchema } from "./dto/list-ideas-query.dto";
 import { Idea, IdeaDocument } from "./idea.schema";
 import { IdeasService } from "./ideas.service";
+import { IdeaLike } from "../likes/like.schema";
+
+const ideaId = "64f1a3b2c4d5e6f708192a3b";
+const createdAt = new Date("2026-01-01T10:00:00.000Z");
+const updatedAt = new Date("2026-01-01T10:00:00.000Z");
+
+function makeIdea(overrides: Partial<IdeaDocument> = {}) {
+  return {
+    _id: new Types.ObjectId(ideaId),
+    title: "Uma ideia",
+    description: "Descrição da ideia.",
+    author: "Murilo",
+    tags: ["NestJS"],
+    createdAt,
+    updatedAt,
+    ...overrides,
+  } as IdeaDocument;
+}
 
 describe("IdeasService", () => {
   let service: IdeasService;
@@ -14,6 +32,10 @@ describe("IdeasService", () => {
     create: jest.Mock;
     findById: jest.Mock;
     find: jest.Mock;
+    countDocuments: jest.Mock;
+  };
+  let likeModel: {
+    aggregate: jest.Mock;
     countDocuments: jest.Mock;
   };
 
@@ -24,29 +46,50 @@ describe("IdeasService", () => {
       find: jest.fn(),
       countDocuments: jest.fn(),
     };
-    service = new IdeasService(ideaModel as unknown as Model<Idea>);
+    likeModel = {
+      aggregate: jest.fn().mockReturnValue({
+        exec: jest.fn().mockResolvedValue([]),
+      }),
+      countDocuments: jest.fn().mockReturnValue({
+        exec: jest.fn().mockResolvedValue(0),
+      }),
+    };
+    service = new IdeasService(
+      ideaModel as unknown as Model<Idea>,
+      likeModel as unknown as Model<IdeaLike>,
+    );
   });
 
-  it("creates an idea through the Mongoose model", async () => {
+  it("creates an idea with an initial like count of zero", async () => {
     const createIdeaDto = CreateIdeaSchema.parse({
       title: "Criar documentação interna",
       description: "Centralizar as decisões importantes do time.",
       author: "Murilo",
     });
-    const createdIdea = { _id: "idea-id", ...createIdeaDto };
-    ideaModel.create.mockResolvedValue(createdIdea);
+    const idea = makeIdea({ ...createIdeaDto });
+    ideaModel.create.mockResolvedValue(idea);
 
-    await expect(service.create(createIdeaDto)).resolves.toBe(createdIdea);
+    await expect(service.create(createIdeaDto)).resolves.toEqual({
+      _id: idea._id,
+      title: idea.title,
+      description: idea.description,
+      author: idea.author,
+      tags: [],
+      createdAt,
+      updatedAt,
+      likesCount: 0,
+    });
     expect(ideaModel.create).toHaveBeenCalledWith(createIdeaDto);
   });
 
-  it("lists ideas newest first and returns pagination metadata", async () => {
+  it("lists ideas newest first and returns like counts with pagination", async () => {
     const query = ListIdeasQuerySchema.parse({ limit: "10", offset: "20" });
+    const idea = makeIdea();
     const pageQuery = {
       sort: jest.fn(),
       skip: jest.fn(),
       limit: jest.fn(),
-      exec: jest.fn().mockResolvedValue([{ _id: "idea-id" }]),
+      exec: jest.fn().mockResolvedValue([idea]),
     };
     pageQuery.sort.mockReturnValue(pageQuery);
     pageQuery.skip.mockReturnValue(pageQuery);
@@ -55,9 +98,23 @@ describe("IdeasService", () => {
     ideaModel.countDocuments.mockReturnValue({
       exec: jest.fn().mockResolvedValue(31),
     });
+    likeModel.aggregate.mockReturnValue({
+      exec: jest.fn().mockResolvedValue([{ _id: idea._id, count: 4 }]),
+    });
 
     await expect(service.findAll(query)).resolves.toEqual({
-      items: [{ _id: "idea-id" }],
+      items: [
+        {
+          _id: idea._id,
+          title: idea.title,
+          description: idea.description,
+          author: idea.author,
+          tags: idea.tags,
+          createdAt,
+          updatedAt,
+          likesCount: 4,
+        },
+      ],
       total: 31,
       limit: 10,
       offset: 20,
@@ -87,6 +144,7 @@ describe("IdeasService", () => {
     await service.findAll(query);
 
     expect(pageQuery.sort).toHaveBeenCalledWith({ createdAt: 1, _id: 1 });
+    expect(likeModel.aggregate).not.toHaveBeenCalled();
   });
 
   it("filters by an exact tag without treating input as a regular expression", async () => {
@@ -126,18 +184,29 @@ describe("IdeasService", () => {
     });
 
     await expect(
-      service.findById("64f1a3b2c4d5e6f708192a3b"),
+      service.findById(ideaId),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
 
-  it("returns the idea when it exists", async () => {
-    const idea = { _id: "64f1a3b2c4d5e6f708192a3b" } as IdeaDocument;
+  it("returns the idea with a computed like count when it exists", async () => {
+    const idea = makeIdea();
     ideaModel.findById.mockReturnValue({
       exec: jest.fn().mockResolvedValue(idea),
     });
+    likeModel.countDocuments.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(6),
+    });
 
-    await expect(
-      service.findById("64f1a3b2c4d5e6f708192a3b"),
-    ).resolves.toBe(idea);
+    await expect(service.findById(ideaId)).resolves.toEqual({
+      _id: idea._id,
+      title: idea.title,
+      description: idea.description,
+      author: idea.author,
+      tags: idea.tags,
+      createdAt,
+      updatedAt,
+      likesCount: 6,
+    });
+    expect(likeModel.countDocuments).toHaveBeenCalledWith({ ideaId: idea._id });
   });
 });

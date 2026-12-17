@@ -1,4 +1,5 @@
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
+import { Throttle } from "@nestjs/throttler";
 import {
   ApiBadRequestResponse,
   ApiBody,
@@ -21,6 +22,7 @@ export class CommentsController {
   constructor(private readonly commentsService: CommentsService) {}
 
   @Post()
+  @Throttle({ default: { limit: 10, ttl: 600_000 } })
   @ApiOperation({ summary: "Adiciona um comentário a uma ideia" })
   @ApiParam({ name: "ideaId", description: "Identificador MongoDB da ideia" })
   @ApiBody({ type: CreateCommentDto })

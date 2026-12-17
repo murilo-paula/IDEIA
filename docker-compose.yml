@@ -1,6 +1,7 @@
 services:
   mongodb:
     image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
     restart: unless-stopped
     ports:
       - "127.0.0.1:27017:27017"
@@ -8,6 +9,17 @@ services:
       MONGO_INITDB_DATABASE: ideia
     volumes:
       - ideia-mongodb-data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --eval 'try { if (rs.status().myState === 1) quit(0); }
+          catch (error) { try { rs.initiate({_id: "rs0", members: [{_id: 0,
+          host: "127.0.0.1:27017"}]}); } catch (initError) {} } quit(1);'
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
 
 volumes:
   ideia-mongodb-data:

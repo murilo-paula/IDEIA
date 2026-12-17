@@ -3,6 +3,8 @@ import { validateEnvironment } from "./env.schema";
 describe("validateEnvironment", () => {
   const validConfig = {
     MONGODB_URI: "mongodb://127.0.0.1:27017/ideia",
+    LIKE_COOKIE_SECRET: "a".repeat(32),
+    MODERATOR_TOKEN: "b".repeat(32),
   };
 
   it("applies defaults for the application environment and port", () => {
@@ -14,7 +16,7 @@ describe("validateEnvironment", () => {
 
   it("rejects an invalid MongoDB URI", () => {
     expect(() =>
-      validateEnvironment({ MONGODB_URI: "not-a-mongodb-uri" }),
+      validateEnvironment({ ...validConfig, MONGODB_URI: "not-a-mongodb-uri" }),
     ).toThrow();
   });
 
@@ -22,6 +24,19 @@ describe("validateEnvironment", () => {
     expect(() =>
       validateEnvironment({ ...validConfig, PORT: "70000" }),
     ).toThrow();
+  });
+
+  it("requires a like-cookie secret of at least 32 characters", () => {
+    expect(() =>
+      validateEnvironment({ ...validConfig, LIKE_COOKIE_SECRET: "too-short" }),
+    ).toThrow();
+  });
+
+  it("requires a moderator token", () => {
+    const { MODERATOR_TOKEN: _moderatorToken, ...configWithoutModeratorToken } =
+      validConfig;
+
+    expect(() => validateEnvironment(configWithoutModeratorToken)).toThrow();
   });
 
   it("rejects a moderator token shorter than 32 characters", () => {

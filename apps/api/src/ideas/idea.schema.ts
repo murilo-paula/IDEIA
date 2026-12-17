@@ -1,7 +1,18 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
-import { HydratedDocument } from "mongoose";
+import { HydratedDocument, Types } from "mongoose";
 
 export type IdeaDocument = HydratedDocument<Idea>;
+
+export interface IdeaResponse {
+  _id: Types.ObjectId;
+  title: string;
+  description: string;
+  author: string;
+  tags: string[];
+  createdAt: Date;
+  updatedAt: Date;
+  likesCount: number;
+}
 
 @Schema({ timestamps: true, versionKey: false })
 export class Idea {
@@ -17,8 +28,8 @@ export class Idea {
   @Prop({ type: [String], default: [] })
   tags!: string[];
 
-  @Prop({ type: Number, default: 0, min: 0 })
-  likesCount!: number;
+  createdAt!: Date;
+  updatedAt!: Date;
 }
 
 export const IdeaSchema = SchemaFactory.createForClass(Idea);
