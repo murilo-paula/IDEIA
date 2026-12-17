@@ -1,21 +1,17 @@
 import { Body, Controller, Get, Param, Post, Query } from "@nestjs/common";
 import {
   ApiBadRequestResponse,
+  ApiBody,
   ApiCreatedResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiTags,
 } from "@nestjs/swagger";
-import {
-  CreateCommentSchema,
-  type CreateCommentDto,
-} from "./dto/create-comment.dto";
-import {
-  ListCommentsQuerySchema,
-  type ListCommentsQueryDto,
-} from "./dto/list-comments-query.dto";
+import { CreateCommentDto } from "./dto/create-comment.dto";
+import { ListCommentsQueryDto } from "./dto/list-comments-query.dto";
 import { CommentDocument } from "./comment.schema";
 import { CommentsService } from "./comments.service";
 
@@ -27,12 +23,13 @@ export class CommentsController {
   @Post()
   @ApiOperation({ summary: "Adiciona um comentário a uma ideia" })
   @ApiParam({ name: "ideaId", description: "Identificador MongoDB da ideia" })
+  @ApiBody({ type: CreateCommentDto })
   @ApiCreatedResponse({ description: "O comentário foi criado" })
   @ApiBadRequestResponse({ description: "O identificador ou os dados são inválidos" })
   @ApiNotFoundResponse({ description: "A ideia não existe" })
   async create(
     @Param("ideaId") ideaId: string,
-    @Body({ schema: CreateCommentSchema }) createCommentDto: CreateCommentDto,
+    @Body() createCommentDto: CreateCommentDto,
   ): Promise<CommentDocument> {
     return this.commentsService.create(ideaId, createCommentDto);
   }
@@ -40,12 +37,14 @@ export class CommentsController {
   @Get()
   @ApiOperation({ summary: "Lista comentários de uma ideia, do mais antigo ao mais novo" })
   @ApiParam({ name: "ideaId", description: "Identificador MongoDB da ideia" })
+  @ApiQuery({ name: "limit", required: false, description: "Itens por página (padrão 20, máximo 50)" })
+  @ApiQuery({ name: "offset", required: false, description: "Quantidade de itens a ignorar (padrão 0)" })
   @ApiOkResponse({ description: "Página de comentários da ideia" })
   @ApiBadRequestResponse({ description: "O identificador ou os parâmetros são inválidos" })
   @ApiNotFoundResponse({ description: "A ideia não existe" })
   async findByIdeaId(
     @Param("ideaId") ideaId: string,
-    @Query({ schema: ListCommentsQuerySchema }) query: ListCommentsQueryDto,
+    @Query() query: ListCommentsQueryDto,
   ) {
     return this.commentsService.findByIdeaId(ideaId, query);
   }

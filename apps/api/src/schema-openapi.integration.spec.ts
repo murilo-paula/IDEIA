@@ -1,9 +1,7 @@
-import {
-  StandardSchemaValidationPipe,
-  type INestApplication,
-} from "@nestjs/common";
+import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { cleanupOpenApiDoc, ZodValidationPipe } from "nestjs-zod";
 import type { AddressInfo } from "node:net";
 import { CommentsController } from "./comments/comments.controller";
 import { CommentsService } from "./comments/comments.service";
@@ -16,7 +14,7 @@ type JsonSchemaShape = {
   required?: string[];
 };
 
-describe("Native Zod and OpenAPI integration", () => {
+describe("Zod validation and OpenAPI integration", () => {
   let app: INestApplication;
   let baseUrl: string;
   let openApiDocument: ReturnType<typeof SwaggerModule.createDocument>;
@@ -41,13 +39,14 @@ describe("Native Zod and OpenAPI integration", () => {
     }).compile();
 
     app = testingModule.createNestApplication();
-    app.useGlobalPipes(new StandardSchemaValidationPipe());
+    app.useGlobalPipes(new ZodValidationPipe());
 
     const swaggerConfig = new DocumentBuilder()
       .setTitle("IDEIA API test")
       .setVersion("0.1.0")
       .build();
-    openApiDocument = SwaggerModule.createDocument(app, swaggerConfig);
+    const generatedDocument = SwaggerModule.createDocument(app, swaggerConfig);
+    openApiDocument = cleanupOpenApiDoc(generatedDocument);
 
     await app.listen(0, "127.0.0.1");
     const address = app.getHttpServer().address() as AddressInfo;
@@ -85,7 +84,7 @@ describe("Native Zod and OpenAPI integration", () => {
     });
   });
 
-  it("rejects invalid input using the route's Zod schema", async () => {
+  it("rejects invalid idea input using its Zod DTO", async () => {
     const response = await fetch(`${baseUrl}/ideas`, {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -128,7 +127,7 @@ describe("Native Zod and OpenAPI integration", () => {
     );
   });
 
-  it("documents idea request fields from the same Zod schema", () => {
+  it("documents idea request fields from the same Zod DTO", () => {
     const ideaPath = openApiDocument.paths["/ideas"] as {
       post?: {
         requestBody?: {
@@ -152,5 +151,24 @@ describe("Native Zod and OpenAPI integration", () => {
     expect(resolvedSchema?.properties).toHaveProperty("description");
     expect(resolvedSchema?.properties).toHaveProperty("author");
     expect(resolvedSchema?.properties).toHaveProperty("tags");
+  });
+
+  it("validates a comment request through its Zod DTO", async () => {
+    commentsService.create.mockImplementation(async (_ideaId, comment) => comment);
+
+    const response = await fetch(
+      `${baseUrl}/ideas/64f1a3b2c4d5e6f708192a3b/comments`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ author: "  Murilo ", content: "  Boa ideia.  " }),
+      },
+    );
+
+    expect(response.status).toBe(201);
+    expect(commentsService.create).toHaveBeenCalledWith(
+      "64f1a3b2c4d5e6f708192a3b",
+      { author: "Murilo", content: "Boa ideia." },
+    );
   });
 });

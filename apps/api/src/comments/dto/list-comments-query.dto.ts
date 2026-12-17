@@ -1,6 +1,6 @@
-import { z } from "zod";
+import { createZodDto } from "nestjs-zod";
 import { paginationQuerySchema } from "../../common/dto/pagination-query.dto";
 
 export const ListCommentsQuerySchema = paginationQuerySchema;
 
-export type ListCommentsQueryDto = z.infer<typeof ListCommentsQuerySchema>;
+export class ListCommentsQueryDto extends createZodDto(ListCommentsQuerySchema) {}

@@ -1,6 +1,6 @@
 # ADR 0004: Zod para validação de entrada
 
-- **Status:** Substituída pela ADR 0012
+- **Status:** Substituída pela ADR 0013
 - **Data:** 2026-12-16
 
 ## Contexto

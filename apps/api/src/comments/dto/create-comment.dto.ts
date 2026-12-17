@@ -1,3 +1,4 @@
+import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
 
 export const CreateCommentSchema = z.object({
@@ -5,14 +6,12 @@ export const CreateCommentSchema = z.object({
     .string()
     .trim()
     .min(1, "O nome do autor é obrigatório")
-    .max(80, "O nome do autor deve ter no máximo 80 caracteres")
-    .describe("Nome informado pelo autor; não representa identidade verificada"),
+    .max(80, "O nome do autor deve ter no máximo 80 caracteres"),
   content: z
     .string()
     .trim()
     .min(1, "O comentário é obrigatório")
-    .max(1000, "O comentário deve ter no máximo 1000 caracteres")
-    .describe("Texto do comentário"),
+    .max(1000, "O comentário deve ter no máximo 1000 caracteres"),
 });
 
-export type CreateCommentDto = z.infer<typeof CreateCommentSchema>;
+export class CreateCommentDto extends createZodDto(CreateCommentSchema) {}

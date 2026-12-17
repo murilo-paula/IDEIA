@@ -5,8 +5,8 @@ import {
 } from "@nestjs/common";
 import { InjectModel } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
-import type { CreateIdeaDto } from "./dto/create-idea.dto";
-import type { ListIdeasQueryDto } from "./dto/list-ideas-query.dto";
+import { CreateIdeaDto } from "./dto/create-idea.dto";
+import { ListIdeasQueryDto } from "./dto/list-ideas-query.dto";
 import { Idea, IdeaDocument } from "./idea.schema";
 
 function escapeRegExp(value: string): string {

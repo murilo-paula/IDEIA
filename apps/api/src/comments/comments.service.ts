@@ -6,8 +6,8 @@ import {
 import { InjectModel } from "@nestjs/mongoose";
 import { Model, Types } from "mongoose";
 import { Idea } from "../ideas/idea.schema";
-import type { CreateCommentDto } from "./dto/create-comment.dto";
-import type { ListCommentsQueryDto } from "./dto/list-comments-query.dto";
+import { CreateCommentDto } from "./dto/create-comment.dto";
+import { ListCommentsQueryDto } from "./dto/list-comments-query.dto";
 import { Comment, CommentDocument } from "./comment.schema";
 
 @Injectable()

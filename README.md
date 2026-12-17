@@ -7,9 +7,9 @@ IDEIA é um mural digital público e colaborativo para publicar, descobrir e dis
 ## Stack aprovada para o backend
 
 - Node.js e TypeScript
-- NestJS 12
+- NestJS 11
 - MongoDB com Mongoose
-- Zod para validação e contratos OpenAPI com Standard Schema nativo do NestJS 12
+- Zod para validação (`nestjs-zod`)
 - OpenAPI/Swagger
 - Jest
 - npm Workspaces
@@ -35,14 +35,14 @@ O mural deve carregar as ideias por páginas conforme a pessoa rola a tela; não
 ## Requisitos para desenvolvimento local
 
 - Git
-- Node.js 24.15+ (LTS) (npm incluído)
+- Node.js 24 LTS (npm incluído)
 - Docker com Docker Compose: Docker Engine no Ubuntu ou Docker Desktop no Windows
 
 A configuração do projeto está em uma branch de desenvolvimento. Os comandos abaixo usam `feature/api-bootstrap`; depois que ela for integrada à `main`, basta clonar a branch padrão.
 
 ## Baixar e executar no Ubuntu
 
-1. Instale o Git, Node.js 24.15+ (LTS) e Docker Engine com o plugin Docker Compose. Para Node.js, você pode usar `nvm` e seguir as instruções oficiais:
+1. Instale o Git, Node.js 24 LTS e Docker Engine com o plugin Docker Compose. Para Node.js, você pode usar `nvm` e seguir as instruções oficiais:
    - [nvm para Linux](https://github.com/nvm-sh/nvm#installing-and-updating)
    - [Docker Engine no Ubuntu](https://docs.docker.com/engine/install/ubuntu/)
 
@@ -80,7 +80,7 @@ A configuração do projeto está em uma branch de desenvolvimento. Os comandos 
 
 ## Baixar e executar no Windows
 
-1. Instale o [Git for Windows](https://git-scm.com/download/win), o [Node.js 24.15+ (LTS)](https://nodejs.org/en/download) e o [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) com WSL 2 habilitado.
+1. Instale o [Git for Windows](https://git-scm.com/download/win), o [Node.js 24 LTS](https://nodejs.org/en/download) e o [Docker Desktop](https://docs.docker.com/desktop/setup/install/windows-install/) com WSL 2 habilitado.
 
 2. Abra o PowerShell, clone a branch de desenvolvimento e entre na pasta:
 

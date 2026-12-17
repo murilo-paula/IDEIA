@@ -1,6 +1,6 @@
 # ADR 0012: NestJS 12 com Standard Schema nativo para Zod e OpenAPI
 
-- **Status:** Aceita
+- **Status:** Substituída pela ADR 0013
 - **Data:** 2026-12-17
 - **Substitui:** ADRs 0002, 0004 e 0005, somente quanto à versão do NestJS e à integração de validação/documentação
 
