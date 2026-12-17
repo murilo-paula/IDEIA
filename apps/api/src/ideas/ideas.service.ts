@@ -28,11 +28,12 @@ export class IdeasService {
     const filter = query.tag
       ? { tags: new RegExp(`^${escapeRegExp(query.tag)}$`, "i") }
       : {};
+    const sortDirection = query.sort === "oldest" ? 1 : -1;
 
     const [items, total] = await Promise.all([
       this.ideaModel
         .find(filter)
-        .sort({ createdAt: -1, _id: -1 })
+        .sort({ createdAt: sortDirection, _id: sortDirection })
         .skip(query.offset)
         .limit(query.limit)
         .exec(),

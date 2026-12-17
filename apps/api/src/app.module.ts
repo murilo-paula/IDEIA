@@ -4,6 +4,7 @@ import { APP_PIPE } from "@nestjs/core";
 import { MongooseModule } from "@nestjs/mongoose";
 import { Module } from "@nestjs/common";
 import { ZodValidationPipe } from "nestjs-zod";
+import { CommentsModule } from "./comments/comments.module";
 import { IdeasModule } from "./ideas/ideas.module";
 import { validateEnvironment } from "./config/env.schema";
 
@@ -21,6 +22,7 @@ import { validateEnvironment } from "./config/env.schema";
       }),
     }),
     IdeasModule,
+    CommentsModule,
   ],
   providers: [
     {

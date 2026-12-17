@@ -1,30 +1,30 @@
 import { ListIdeasQuerySchema } from "./list-ideas-query.dto";
 
 describe("ListIdeasQuerySchema", () => {
-  it("uses the default page size and offset", () => {
+  it("defaults to newest ideas with the standard page", () => {
     expect(ListIdeasQuerySchema.parse({})).toEqual({
       limit: 20,
       offset: 0,
+      sort: "newest",
     });
   });
 
-  it("coerces numeric query values and normalizes a tag", () => {
+  it("accepts oldest-first order and normalizes a tag", () => {
     expect(
       ListIdeasQuerySchema.parse({
         tag: "  NestJS   API ",
-        limit: "10",
-        offset: "20",
+        sort: "oldest",
       }),
     ).toEqual({
       tag: "NestJS API",
-      limit: 10,
-      offset: 20,
+      limit: 20,
+      offset: 0,
+      sort: "oldest",
     });
   });
 
-  it("rejects invalid limits, offsets and empty tags", () => {
-    expect(ListIdeasQuerySchema.safeParse({ limit: "51" }).success).toBe(false);
-    expect(ListIdeasQuerySchema.safeParse({ offset: "-1" }).success).toBe(false);
+  it("rejects unsupported sort values and empty tags", () => {
+    expect(ListIdeasQuerySchema.safeParse({ sort: "random" }).success).toBe(false);
     expect(ListIdeasQuerySchema.safeParse({ tag: "   " }).success).toBe(false);
   });
 });

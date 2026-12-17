@@ -68,6 +68,27 @@ describe("IdeasService", () => {
     expect(pageQuery.limit).toHaveBeenCalledWith(10);
   });
 
+  it("sorts ideas from oldest to newest when requested", async () => {
+    const query = ListIdeasQuerySchema.parse({ sort: "oldest" });
+    const pageQuery = {
+      sort: jest.fn(),
+      skip: jest.fn(),
+      limit: jest.fn(),
+      exec: jest.fn().mockResolvedValue([]),
+    };
+    pageQuery.sort.mockReturnValue(pageQuery);
+    pageQuery.skip.mockReturnValue(pageQuery);
+    pageQuery.limit.mockReturnValue(pageQuery);
+    ideaModel.find.mockReturnValue(pageQuery);
+    ideaModel.countDocuments.mockReturnValue({
+      exec: jest.fn().mockResolvedValue(0),
+    });
+
+    await service.findAll(query);
+
+    expect(pageQuery.sort).toHaveBeenCalledWith({ createdAt: 1, _id: 1 });
+  });
+
   it("filters by an exact tag without treating input as a regular expression", async () => {
     const query = ListIdeasQuerySchema.parse({ tag: "API+" });
     const pageQuery = {

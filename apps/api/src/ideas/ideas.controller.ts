@@ -31,6 +31,7 @@ export class IdeasController {
   @Get()
   @ApiOperation({ summary: "Lista ideias e permite filtrar por uma tag" })
   @ApiQuery({ name: "tag", required: false, description: "Tag exata, sem diferenciar maiúsculas e minúsculas" })
+  @ApiQuery({ name: "sort", required: false, enum: ["newest", "oldest"], description: "Ordem cronológica (padrão: newest)" })
   @ApiQuery({ name: "limit", required: false, description: "Itens por página (padrão 20, máximo 50)" })
   @ApiQuery({ name: "offset", required: false, description: "Quantidade de itens a ignorar (padrão 0)" })
   @ApiOkResponse({ description: "Página de ideias" })

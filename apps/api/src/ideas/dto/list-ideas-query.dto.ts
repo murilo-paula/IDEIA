@@ -1,5 +1,6 @@
 import { createZodDto } from "nestjs-zod";
 import { z } from "zod";
+import { paginationQuerySchema } from "../../common/dto/pagination-query.dto";
 
 const normalizedTagQuerySchema = z
   .string()
@@ -8,10 +9,9 @@ const normalizedTagQuerySchema = z
   .max(30, "A tag deve ter no máximo 30 caracteres")
   .transform((tag) => tag.replace(/\s+/gu, " "));
 
-export const ListIdeasQuerySchema = z.object({
+export const ListIdeasQuerySchema = paginationQuerySchema.extend({
   tag: normalizedTagQuerySchema.optional(),
-  limit: z.coerce.number().int().min(1).max(50).default(20),
-  offset: z.coerce.number().int().min(0).default(0),
+  sort: z.enum(["newest", "oldest"]).default("newest"),
 });
 
 export class ListIdeasQueryDto extends createZodDto(ListIdeasQuerySchema) {}
