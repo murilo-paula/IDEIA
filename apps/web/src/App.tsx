@@ -10,7 +10,6 @@ import { createIdea, likeIdea, listIdeas, unlikeIdea } from "./services/ideas";
 import { getApiErrorMessage } from "./services/api";
 import { getLikedIdeaIds, setIdeaLiked } from "./services/likeState";
 import type { CreateIdeaPayload, Idea, IdeaSort } from "./types/api";
-import "./styles/app.css";
 
 const PAGE_SIZE = 12;
 
@@ -194,20 +193,20 @@ export function App() {
   };
 
   return (
-    <div className="app" id="top">
+    <div className="min-h-screen flex flex-col bg-bg" id="top">
       <Header onNewIdea={handleOpenComposer} ideaCount={total} />
       <main>
         <Hero onNewIdea={handleOpenComposer} onExplore={() => document.getElementById("mural")?.scrollIntoView({ behavior: "smooth" })} ideaCount={total} />
 
-        <section className="composer-section" ref={composerRef} id="publicar" aria-labelledby="composer-heading">
+        <section className="pt-11" ref={composerRef} id="publicar" aria-labelledby="composer-heading">
           <div className="container">
-            <div className="section-intro section-intro-row">
+            <div className="mb-6 flex flex-col gap-5 md:flex-row md:items-start md:justify-between md:gap-8">
               <div>
                 <p className="section-label">Publicar</p>
-                <h2 id="composer-heading" className="section-title">Coloque sua ideia no mural.</h2>
-                <p className="section-description">Dê um título claro, explique a proposta e, se quiser, use tags para ajudar outras pessoas a encontrarem.</p>
+                <h2 id="composer-heading" className="mt-[14px] mb-[10px] max-w-[720px] font-display text-[clamp(26px,3.2vw,36px)] leading-[1.15] tracking-[-0.02em] font-bold text-ink">Coloque sua ideia no mural.</h2>
+                <p className="max-w-[640px] text-[16px] leading-[1.75] text-muted">Dê um título claro, explique a proposta e, se quiser, use tags para ajudar outras pessoas a encontrarem.</p>
               </div>
-              <div className="section-intro-aside">
+              <div className="md:pt-7 shrink-0">
                 {!composerOpen ? (
                   <button type="button" className="btn btn-secondary" onClick={() => { setComposerOpen(true); setPublishError(null); }}>
                     Abrir formulário
@@ -215,7 +214,7 @@ export function App() {
                 ) : null}
               </div>
             </div>
-            {composerNotice ? <p className="notice-banner notice-success" role="status">{composerNotice}</p> : null}
+            {composerNotice ? <p className="mb-4 rounded-[6px] border border-[#D5E8DE] bg-[#EDF6F1] px-4 py-[14px] text-[14px] leading-[1.6] text-[#2E6B52]" role="status">{composerNotice}</p> : null}
             <IdeaComposer
               open={composerOpen}
               onOpen={() => { setComposerOpen(true); setPublishError(null); }}
@@ -227,17 +226,17 @@ export function App() {
           </div>
         </section>
 
-        <section className="mural-section" id="mural" aria-labelledby="mural-heading">
+        <section className="pt-[52px] pb-10" id="mural" aria-labelledby="mural-heading">
           <div className="container">
-            <div className="section-intro section-intro-row">
+            <div className="mb-6 flex flex-col gap-5 md:flex-row md:items-start md:justify-between md:gap-8">
               <div>
                 <p className="section-label">Mural</p>
-                <h2 id="mural-heading" className="section-title">Ideias que já estão no quadro.</h2>
-                <p className="section-description">Explore as publicações, filtre por tag e abra uma ideia para ler e comentar.</p>
+                <h2 id="mural-heading" className="mt-[14px] mb-[10px] max-w-[720px] font-display text-[clamp(26px,3.2vw,36px)] leading-[1.15] tracking-[-0.02em] font-bold text-ink">Ideias que já estão no quadro.</h2>
+                <p className="max-w-[640px] text-[16px] leading-[1.75] text-muted">Explore as publicações, filtre por tag e abra uma ideia para ler e comentar.</p>
               </div>
-              <p className="mural-total" aria-live="polite">
-                <span className="mural-total-number">{total}</span>
-                <span className="mural-total-label">{total === 1 ? "ideia publicada" : "ideias publicadas"}</span>
+              <p className="flex items-baseline gap-[10px] md:pt-[34px] shrink-0" aria-live="polite">
+                <span className="font-display text-[32px] font-bold leading-none tracking-[-0.02em] text-ink tabular-nums">{total}</span>
+                <span className="text-[14px] text-muted">{total === 1 ? "ideia publicada" : "ideias publicadas"}</span>
               </p>
             </div>
 
@@ -253,7 +252,7 @@ export function App() {
             />
 
             {listError && loadState !== "error" ? (
-              <p className="notice-banner notice-error notice-inline" role="alert">{listError}</p>
+              <p className="mt-2 rounded-[6px] border border-[#F0DADA] bg-[#FBF1F1] px-4 py-[14px] text-[14px] leading-[1.6] text-[#A93F3F]" role="alert">{listError}</p>
             ) : null}
 
             <IdeaGrid
@@ -274,36 +273,36 @@ export function App() {
           </div>
         </section>
 
-        <section className="about-section" id="sobre" aria-labelledby="about-heading">
-          <div className="container about-inner">
-            <div className="about-copy">
+        <section className="border-t border-border bg-[#F3F2EE] py-11 md:py-14" id="sobre" aria-labelledby="about-heading">
+          <div className="container grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-14 items-start">
+            <div className="">
               <p className="section-label">Sobre</p>
-              <h2 id="about-heading" className="section-title">Um lugar público para ideias ganharem visibilidade.</h2>
-              <p className="section-description about-description">
+              <h2 id="about-heading" className="mt-[14px] mb-[10px] max-w-[720px] font-display text-[clamp(26px,3.2vw,36px)] leading-[1.15] tracking-[-0.02em] font-bold text-ink">Um lugar público para ideias ganharem visibilidade.</h2>
+              <p className="mt-[6px] max-w-[560px] text-[16px] leading-[1.75] text-muted">
                 O IDEIA reúne sugestões em um mural simples de consultar. Cada publicação pode receber apoio e comentários,
                 ajudando times e pessoas a descobrir o que vale aprofundar.
               </p>
             </div>
-            <div className="about-points">
-              <div className="about-point">
-                <span className="about-point-marker" aria-hidden="true" style={{ background: "var(--note-coral)" }} />
+            <div className="flex flex-col md:pt-7">
+              <div className="flex gap-4 border-t border-[#DDDBD5] py-[18px] first:border-t-0 first:pt-0">
+                <span className="mt-[6px] h-[10px] w-[10px] shrink-0 rounded-[2px] border border-[rgba(37,38,41,0.06)]" aria-hidden="true" style={{ background: "var(--note-coral)" }} />
                 <div>
-                  <p className="about-point-title">Publique sem cadastro</p>
-                  <p className="about-point-text">Basta informar seu nome, descrever a ideia e compartilhar.</p>
+                  <p className="mb-1 text-[15px] font-semibold text-text">Publique sem cadastro</p>
+                  <p className="text-[14px] leading-[1.7] text-muted">Basta informar seu nome, descrever a ideia e compartilhar.</p>
                 </div>
               </div>
-              <div className="about-point">
-                <span className="about-point-marker" aria-hidden="true" style={{ background: "var(--note-yellow)" }} />
+              <div className="flex gap-4 border-t border-[#DDDBD5] py-[18px] first:border-t-0 first:pt-0">
+                <span className="mt-[6px] h-[10px] w-[10px] shrink-0 rounded-[2px] border border-[rgba(37,38,41,0.06)]" aria-hidden="true" style={{ background: "var(--note-yellow)" }} />
                 <div>
-                  <p className="about-point-title">Organize com tags</p>
-                  <p className="about-point-text">As tags ajudam a agrupar temas e facilitar a busca.</p>
+                  <p className="mb-1 text-[15px] font-semibold text-text">Organize com tags</p>
+                  <p className="text-[14px] leading-[1.7] text-muted">As tags ajudam a agrupar temas e facilitar a busca.</p>
                 </div>
               </div>
-              <div className="about-point">
-                <span className="about-point-marker" aria-hidden="true" style={{ background: "var(--note-green)" }} />
+              <div className="flex gap-4 border-t border-[#DDDBD5] py-[18px] first:border-t-0 first:pt-0">
+                <span className="mt-[6px] h-[10px] w-[10px] shrink-0 rounded-[2px] border border-[rgba(37,38,41,0.06)]" aria-hidden="true" style={{ background: "var(--note-green)" }} />
                 <div>
-                  <p className="about-point-title">Converse no contexto</p>
-                  <p className="about-point-text">Comentários mantêm a discussão junto da própria ideia.</p>
+                  <p className="mb-1 text-[15px] font-semibold text-text">Converse no contexto</p>
+                  <p className="text-[14px] leading-[1.7] text-muted">Comentários mantêm a discussão junto da própria ideia.</p>
                 </div>
               </div>
             </div>
