@@ -8,6 +8,12 @@ import { AppModule } from "./app.module";
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
+  const webOrigin = configService.get<string>("WEB_ORIGIN") ?? "http://localhost:5173";
+
+  app.enableCors({
+    origin: webOrigin.split(",").map((origin) => origin.trim()).filter(Boolean),
+    credentials: true,
+  });
 
   app.use(
     cookieParser(configService.getOrThrow<string>("LIKE_COOKIE_SECRET")),

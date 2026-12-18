@@ -10,6 +10,8 @@
   "scripts": {
     "start:api": "npm run start:dev --workspace @ideia/api",
     "build:api": "npm run build --workspace @ideia/api",
-    "test:api": "npm run test --workspace @ideia/api"
+    "test:api": "npm run test --workspace @ideia/api",
+    "dev:web": "npm run dev --workspace @ideia/web",
+    "build:web": "npm run build --workspace @ideia/web"
   }
 }
